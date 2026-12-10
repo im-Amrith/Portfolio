@@ -1,79 +1,51 @@
-import React from "react";
-import { motion } from "framer-motion";
+import { useRef } from 'react';
+import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { skills } from '../content';
 
-const SkillsMarquee = () => {
-  // --- 1. Organized Data (No Duplicates) ---
-  const rows = [
-    // Row 1: Languages & Core Engineering
-    [
-      "Python", "Java", "C++", "JavaScript (ES6+)", "TypeScript", 
-      "SQL", "NoSQL", "C# (.Net)", "Swift", "Kotlin", "Object-Oriented Design"
-    ],
-    // Row 2: AI, ML & Data Science
-    [
-      "TensorFlow", "PyTorch", "OpenCV", "YOLO", "NLP", 
-      "RAG Systems", "LLMs", "LangChain", "Generative AI", 
-      "BERT", "Scikit-learn", "Pandas", "Vector Databases"
-    ],
-    // Row 3: Security, Cloud & Tools
-    [
-      "AWS", "Docker", "Kubernetes", "OWASP Top 10", "Burp Suite", 
-      "Metasploit", "AppSec", "Penetration Testing", "Firebase", 
-      "CI/CD", "Git", "Postman", "Spring Boot", "React & Next.js"
-    ]
-  ];
+// Three looping rows whose speed and skew react to scroll velocity.
+export default function SkillsMarquee() {
+  const root = useRef(null);
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const rows = gsap.utils.toArray('[data-row]', root.current);
+      const loops = rows.map((row, i) =>
+        gsap.to(row, { xPercent: i % 2 ? 0 : -50, startAt: { xPercent: i % 2 ? -50 : 0 }, duration: 40 + i * 8, ease: 'none', repeat: -1 }),
+      );
+      const skew = gsap.quickTo(rows, 'skewX', { duration: 0.4, ease: 'power3' });
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: 'top bottom',
+        end: 'bottom top',
+        refreshPriority: 8,
+        onUpdate: (self) => {
+          const v = gsap.utils.clamp(-1, 1, self.getVelocity() / 2500);
+          loops.forEach((l) => l.timeScale(1 + Math.abs(v) * 5));
+          skew(v * -8);
+        },
+      });
+    },
+    { scope: root },
+  );
 
   return (
-    <section className="py-20 bg-neutral-950 border-b border-white/5 overflow-hidden">
-      
-      {/* Section Label */}
-      {/* <div className="max-w-7xl mx-auto px-6 mb-12">
-        <h3 className="text-emerald-400 font-mono text-sm tracking-widest uppercase">
-          // Technical_Arsenal
-        </h3>
-      </div> */}
-
-      <div className="flex flex-col gap-16">
-        {rows.map((skills, rowIndex) => (
-          <div key={rowIndex} className="flex relative overflow-hidden select-none">
-            
-            {/* Gradient Masks for smooth fade in/out at edges */}
-            <div className="absolute left-0 top-0 bottom-0 w-20 z-10 bg-gradient-to-r from-neutral-950 to-transparent"></div>
-            <div className="absolute right-0 top-0 bottom-0 w-20 z-10 bg-gradient-to-l from-neutral-950 to-transparent"></div>
-
-            <motion.div
-              className="flex gap-4 items-center whitespace-nowrap"
-              // Alternating directions: Rows 0 & 2 go Left, Row 1 goes Right
-              animate={{ x: rowIndex % 2 === 0 ? "-50%" : "0%" }}
-              initial={{ x: rowIndex % 2 === 0 ? "0%" : "-50%" }} 
-              transition={{
-                ease: "linear",
-                duration: 40 + rowIndex * 5, // Varied speeds for organic feel
-                repeat: Infinity,
-              }}
-            >
-              {/* Repeat list multiple times to ensure seamless loop */}
-              {[...Array(4)].map((_, i) => (
-                <React.Fragment key={i}>
-                  {skills.map((skill, index) => (
-                    <div key={index} className="flex items-center gap-4">
-                      <span 
-                        className="text-neutral-400 text-4xl md:text-6xl font-sans font-bold uppercase tracking-tighter hover:text-white transition-colors cursor-default"
-                      >
-                        {skill}
-                      </span>
-                      {/* Separator Dot */}
-                      <span className="h-2 w-2 bg-neutral-800 rounded-full mx-4" />
-                    </div>
-                  ))}
-                </React.Fragment>
-              ))}
-            </motion.div>
+    <section ref={root} className="overflow-hidden border-y border-white/10 py-14" aria-label="Skills">
+      <p className="label mb-8 px-5 md:px-10">// Toolkit</p>
+      {skills.map((row, i) => (
+        <div key={i} className="whitespace-nowrap py-1">
+          <div data-row className="inline-flex">
+            {[0, 1].map((dup) => (
+              <span key={dup} aria-hidden={dup === 1} className="inline-flex">
+                {row.map((s) => (
+                  <span key={s} className={`px-4 text-4xl md:text-7xl ${i === 1 ? 'font-serif italic text-paper' : 'font-sans font-extrabold uppercase text-white/20'}`}>
+                    {s} <span className="text-signal">✺</span>
+                  </span>
+                ))}
+              </span>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </section>
   );
-};
-
-export default SkillsMarquee;
+}
