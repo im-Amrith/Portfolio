@@ -114,7 +114,7 @@ export default function BookFlip() {
               <Page className="items-center justify-center rounded-l-md rounded-r-none bg-[#dcdad3] [transform:rotateY(180deg)]">
                 {/* the back of leaf i sits opposite leaf i+1, so it introduces that one */}
                 <span className="font-serif text-[9rem] italic leading-none text-ink/90 md:text-[14rem]">
-                  {!leaves[i + 1] ? '✺' : leaves[i + 1].type === 'edu' ? '§' : String(i + 2).padStart(2, '0')}
+                  {!leaves[i + 1] ? '∎' : leaves[i + 1].type === 'edu' ? '§' : String(i + 2).padStart(2, '0')}
                 </span>
                 <span className="font-mono text-xs uppercase tracking-[0.25em] text-black/50">
                   {!leaves[i + 1] ? 'Fin' : leaves[i + 1].type === 'edu' ? 'Education' : leaves[i + 1].company}

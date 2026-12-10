@@ -11,7 +11,7 @@ export default function Contact() {
         <h2 className="font-serif text-[15vw] leading-[0.85] md:text-[11vw]">
           Let’s build
           <br />
-          <span className="italic text-mute">something</span> <span className="text-signal">✺</span>
+          <span className="italic text-mute">something</span> <span className="inline-block h-[0.18em] w-[0.18em] rounded-full bg-signal align-baseline" aria-hidden />
         </h2>
         <a
           href={`mailto:${profile.email}`}

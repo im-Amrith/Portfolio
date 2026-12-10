@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
 
 // "Floral scramble": text resolves out of a cloud of flower glyphs.
-export const FLORAL = '✿❀✾❁✽✻❃❋✺❊✣✤';
+export const FLORAL = '✿❀✾❁❃✾❀✿';
 
 export default function Scramble({
   text,

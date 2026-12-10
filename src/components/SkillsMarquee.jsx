@@ -38,7 +38,7 @@ export default function SkillsMarquee() {
               <span key={dup} aria-hidden={dup === 1} className="inline-flex">
                 {row.map((s) => (
                   <span key={s} className={`px-4 text-4xl md:text-7xl ${i === 1 ? 'font-serif italic text-paper' : 'font-sans font-extrabold uppercase text-white/20'}`}>
-                    {s} <span className="text-signal">✺</span>
+                    {s} <span className="mx-2 inline-block h-3 w-3 rounded-full bg-signal align-middle md:h-4 md:w-4" aria-hidden />
                   </span>
                 ))}
               </span>
