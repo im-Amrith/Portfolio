@@ -71,7 +71,7 @@ export function RiftProvider({ children }) {
         <div ref={botRef} className="invisible absolute inset-0 bg-coal" style={{ clipPath: shapes.bottom }} />
         <div
           ref={glowRef}
-          className="absolute left-0 right-0 top-1/2 h-[3px] -translate-y-1/2 bg-signal opacity-0 shadow-[0_0_40px_8px_rgba(255,75,31,0.6)]"
+          className="absolute left-0 right-0 top-1/2 h-[3px] -translate-y-1/2 bg-signal opacity-0 shadow-[0_0_40px_8px_rgb(var(--signal-rgb)/0.6)]"
         />
       </div>
     </RiftCtx.Provider>

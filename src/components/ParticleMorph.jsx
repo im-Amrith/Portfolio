@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { signalVec } from '../lib/palette';
 import * as THREE from 'three';
 import { ScrollTrigger, isTouch } from '../lib/gsap';
 import Scramble from './Scramble';
@@ -93,7 +94,7 @@ const frag = /* glsl */ `
     float d = length(c);
     if (d > 0.5) discard;
     vec3 paper = vec3(0.925, 0.92, 0.9);
-    vec3 signal = vec3(1.0, 0.294, 0.12);
+    vec3 signal = vec3(${signalVec().map((n) => n.toFixed(3)).join(", ")});
     gl_FragColor = vec4(mix(paper, signal, vMix), smoothstep(0.5, 0.1, d));
   }
 `;

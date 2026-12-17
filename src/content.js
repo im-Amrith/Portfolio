@@ -15,8 +15,8 @@ export const profile = {
 };
 
 export const about = {
-  lead: 'I build intelligent systems that feel effortless —',
-  rest: 'from RAG pipelines and autonomous agents to real-time computer vision and the interfaces that make them usable.',
+  lead: 'I build intelligent systems that feel effortless.',
+  rest: 'From RAG pipelines and autonomous agents to real-time computer vision, and the interfaces that make them usable.',
   stats: [
     { value: '30+', label: 'Shipped projects' },
     { value: '4', label: 'Internships' },

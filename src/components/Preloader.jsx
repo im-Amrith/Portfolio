@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { signalHex } from '../lib/palette';
 import { gsap, prefersReducedMotion } from '../lib/gsap';
 
 // Orbital preloader (after ECHO's): a ring of dots breathing in a wave,
@@ -35,7 +36,7 @@ export default function Preloader({ onDone }) {
           const wave = Math.sin(a * 6 + t * 0.003 + ring) * 6;
           const r = base + wave;
           const lit = i / N <= state.p;
-          ctx.fillStyle = lit ? (ring === 1 ? '#ff4b1f' : '#ecebe6') : 'rgba(236,235,230,0.15)';
+          ctx.fillStyle = lit ? (ring === 1 ? signalHex() : '#ecebe6') : 'rgba(236,235,230,0.15)';
           ctx.beginPath();
           ctx.arc(cx + Math.cos(a) * r, cx + Math.sin(a) * r, lit ? 1.8 : 1.1, 0, Math.PI * 2);
           ctx.fill();

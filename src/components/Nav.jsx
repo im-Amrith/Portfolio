@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { RiftLink } from './Rift';
 import { useRift } from './riftContext';
 import Scramble from './Scramble';
+import SoundToggle from './SoundToggle';
 import { scrollToTarget } from '../lib/smooth';
 import { profile } from '../content';
 
@@ -29,6 +30,9 @@ export default function Nav() {
           <span className="text-white/50">©26</span>
         </RiftLink>
         <ul className="flex items-center gap-4 md:gap-8">
+          <li>
+            <SoundToggle />
+          </li>
           {links.map((l) => (
             <li key={l.hash} className="hidden md:block">
               <a href={`/${l.hash}`} onClick={(e) => onHash(e, l.hash)} className="font-mono text-xs uppercase tracking-[0.2em] text-white">
@@ -39,7 +43,7 @@ export default function Nav() {
           <li>
             <RiftLink
               to="/projects"
-              className="rounded-full border border-white/40 px-4 py-2 font-mono text-xs uppercase tracking-[0.2em] text-white"
+              className="whitespace-nowrap rounded-full border border-white/40 px-4 py-2 font-mono text-xs uppercase tracking-[0.2em] text-white"
             >
               <Scramble text="All projects" trigger="hover" duration={0.6} />
             </RiftLink>

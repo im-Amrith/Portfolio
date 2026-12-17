@@ -25,3 +25,23 @@ export function useProjects() {
 }
 
 export const projectImage = (p) => p?.img || '/placeholder.svg';
+
+// A light WebP copy of a project's image, made by `npm run thumbs` into
+// public/thumbs/ (1000px wide, or 1800px with large). Images that have no copy
+// (remote URLs, fresh uploads) are used as they are. Pair it with
+// onImgError on <img>, which swaps back to the original if a copy is missing.
+export function projectThumb(p, large = false) {
+  const src = p?.img;
+  if (!src) return '/placeholder.svg';
+  if (!src.startsWith('/') || src.startsWith('/uploads/') || src.startsWith('/thumbs/')) return src;
+  const stem = src.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
+  return `/thumbs/${stem}${large ? '@2' : ''}.webp`;
+}
+
+export const onImgError = (p) => (e) => {
+  const img = e.currentTarget;
+  if (p?.img && !img.dataset.fellBack) {
+    img.dataset.fellBack = '1';
+    img.src = p.img;
+  }
+};

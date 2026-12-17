@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { signalHex } from '../lib/palette';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/gsap';
 import Scramble from './Scramble';
 import { profile } from '../content';
@@ -22,7 +23,7 @@ export default function DotMatrixHero({ ready }) {
     let visible = true;
 
     const build = async () => {
-      await document.fonts.load('800 200px Inter').catch(() => {});
+      await document.fonts.load('700 200px "General Sans"').catch(() => {});
       const dpr = Math.min(window.devicePixelRatio, 2);
       w = section.current.clientWidth;
       h = section.current.clientHeight;
@@ -39,9 +40,9 @@ export default function DotMatrixHero({ ready }) {
       const o = off.getContext('2d');
       const word = profile.name.toUpperCase();
       let fs = 200;
-      o.font = `800 ${fs}px Inter`;
+      o.font = `700 ${fs}px "General Sans"`;
       fs = Math.floor((fs * (w * 0.92)) / o.measureText(word).width);
-      o.font = `800 ${fs}px Inter`;
+      o.font = `700 ${fs}px "General Sans"`;
       o.textAlign = 'center';
       o.textBaseline = 'middle';
       o.fillStyle = '#fff';
@@ -93,7 +94,7 @@ export default function DotMatrixHero({ ready }) {
           x += (dx / (dist || 1)) * f * 14;
           y += (dy / (dist || 1)) * f * 14;
           r *= 1 + f * 0.9;
-          ctx.fillStyle = f > 0.55 ? '#ff4b1f' : '#ecebe6';
+          ctx.fillStyle = f > 0.55 ? signalHex() : '#ecebe6';
         } else ctx.fillStyle = '#ecebe6';
         ctx.globalAlpha = 1 - scatter;
         ctx.beginPath();

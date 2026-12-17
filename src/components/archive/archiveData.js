@@ -1,0 +1,108 @@
+// The experience archive: one file per role. Facts come from the CV
+// (content.js > experience); the story lines are drafts to rewrite in your words.
+export const archive = [
+  {
+    no: '01',
+    category: 'Industry',
+    code: 'CPA-26/05',
+    org: 'Cochin Port Authority',
+    role: 'Software Engineering Intern',
+    period: 'May 2026 to Jun 2026',
+    year: '2026',
+    paper: '#1e1e1c',
+    exhibit: 'docgen',
+    summary: 'A document pipeline that assembles 80+ page legal tenders, with a private RAG layer that never leaves the building.',
+    story: [
+      'Every port tender is a legal document of 80+ pages, put together by hand from clauses, schedules and annexures. One wrong version of a clause and the tender goes out wrong.',
+      'I built the DocGen pipeline that assembles them automatically, and a retrieval layer that reads the port’s own Markdown archive locally, so confidential records stay on premises.',
+    ],
+    contributions: [
+      'Engineered a secure enterprise DocGen pipeline in FastAPI that assembles full legal tenders from structured inputs.',
+      'Implemented a localized RAG architecture for private Markdown extraction under strict data-confidentiality rules.',
+      'Kept the whole flow on the authority’s own infrastructure: no document leaves the network.',
+    ],
+    stack: ['Python', 'FastAPI', 'RAG', 'Markdown'],
+    evidence: [
+      { value: '80+', label: 'Pages per tender', note: 'assembled automatically' },
+      { value: 'Local', label: 'Retrieval', note: 'confidential data stays in house' },
+    ],
+  },
+  {
+    no: '02',
+    category: 'Research',
+    code: 'VIT-25/05',
+    org: 'Vellore Institute of Technology',
+    role: 'Summer Research Intern',
+    period: 'May 2025 to Jul 2025',
+    year: '2025',
+    paper: '#242422',
+    exhibit: 'traffic',
+    summary: 'A hybrid AI system that runs traffic signals at the edge, cutting the time vehicles wait at a junction by more than half.',
+    story: [
+      'Fixed-timer traffic lights do not know what the road looks like. Cars wait at a green-for-nobody while the other side backs up.',
+      'I worked on a hybrid AI controller that reads the junction in real time and decides the signal phases on the device itself, then shrank the model so it fits on cheap edge hardware.',
+    ],
+    contributions: [
+      'Pioneered a hybrid AI system for real-time traffic control running at the edge.',
+      'Cut average vehicle wait time at the junction by more than 50%.',
+      'Reduced the model’s memory footprint by about 45% for resource-constrained devices.',
+    ],
+    stack: ['Python', 'Computer vision', 'Edge AI', 'Model compression'],
+    evidence: [
+      { value: '−50%', label: 'Vehicle wait time', note: 'versus fixed timers' },
+      { value: '−45%', label: 'Model memory', note: 'fits edge devices' },
+    ],
+  },
+  {
+    no: '03',
+    category: 'Innovation',
+    code: 'IITR-25/05',
+    org: 'CrispRoot · IIT Ropar',
+    role: 'AI + ML Developer',
+    period: 'May 2025 to Jul 2025',
+    year: '2025',
+    paper: '#2a2a27',
+    exhibit: 'agri',
+    summary: 'A farm assistant that understands what farmers ask and spots livestock and plant disease earlier.',
+    story: [
+      'Farmers describe problems in their own words, and a sick animal or plant is usually caught late.',
+      'At CrispRoot I built the chatbot that understands those questions and improved the models that predict livestock and plant disease, so the answer comes with a diagnosis.',
+    ],
+    contributions: [
+      'Built an AI chatbot with over 90% intent recognition using Rasa, TensorFlow and Flask.',
+      'Improved livestock and plant disease prediction accuracy by 15 percentage points.',
+      'Brought the disease models to 90% accuracy.',
+    ],
+    stack: ['Rasa', 'TensorFlow', 'Flask', 'Python'],
+    evidence: [
+      { value: '>90%', label: 'Intent recognition', note: 'chatbot' },
+      { value: '+15%', label: 'Prediction accuracy', note: 'now 90%' },
+    ],
+  },
+  {
+    no: '04',
+    category: 'Leadership',
+    code: 'PVT-26/05',
+    org: 'Pivot',
+    role: 'Full-Stack & AI Developer',
+    period: 'May 2026',
+    year: '2026',
+    paper: '#30302c',
+    exhibit: 'extract',
+    summary: 'Autonomous agents that read 2,300 historical files and pulled out 80+ fields each, in under a month.',
+    story: [
+      'The Encon project had years of history locked in 2,300 files, with every important number buried somewhere different.',
+      'I built autonomous AI agents that read every file and extract more than 80 fields from each, and designed the interface the team uses to work with the results.',
+    ],
+    contributions: [
+      'Engineered autonomous AI agents that streamline complex enterprise workflows.',
+      'Automated extraction of 80+ fields across 2,300 historical files for the Encon project within a month.',
+      'Designed the premium UI/UX the team works in every day.',
+    ],
+    stack: ['AI agents', 'LLMs', 'Python', 'React'],
+    evidence: [
+      { value: '2,300', label: 'Files processed', note: 'Encon archive' },
+      { value: '80+', label: 'Fields per file', note: 'in under a month' },
+    ],
+  },
+];

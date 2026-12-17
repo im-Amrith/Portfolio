@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { signalVec } from '../lib/palette';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../lib/gsap';
 
@@ -21,7 +22,7 @@ const frag = /* glsl */ `
     float w = 0.035 + well * 0.05;
     float g = max(line(p.x * cells, w), line(p.y * cells, w));
     vec3 base = vec3(0.925, 0.92, 0.9);
-    vec3 signal = vec3(1.0, 0.294, 0.12);
+    vec3 signal = vec3(${signalVec().map((n) => n.toFixed(3)).join(", ")});
     vec3 col = mix(base * 0.22, signal, smoothstep(0.15, 0.9, well));
     float fade = smoothstep(1.2, 0.2, length(vUv - 0.5) * 1.6);
     gl_FragColor = vec4(col * g, g * (0.35 + well) * fade);

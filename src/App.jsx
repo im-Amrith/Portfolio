@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import ProjectsPage from './pages/ProjectsPage';
 import { startSmoothScroll, stopSmoothScroll } from './lib/smooth';
 import { ScrollTrigger } from './lib/gsap';
+import { watchFrames } from './lib/perf';
 
 const Admin = lazy(() => import('./pages/Admin'));
 
@@ -17,6 +18,7 @@ function PublicSite() {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    watchFrames();
     startSmoothScroll();
     return stopSmoothScroll;
   }, []);

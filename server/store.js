@@ -31,6 +31,9 @@ export function checkAuth(headerValue, password) {
 }
 
 // ---------- validation ----------
+// light table print size and shape (see src/components/lighttable/layout.js)
+const SIZES = ['s', 'm', 'l', 'xl'];
+const SHAPES = ['land', 'wide', 'sq', 'port'];
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 export function sanitizeProjects(input) {
@@ -50,7 +53,7 @@ export function sanitizeProjects(input) {
     const link = str(p.link, 500);
     const img = str(p.img, 500);
     const safeUrl = (u) => (!u || /^(https?:\/\/|\/)/i.test(u) ? u : '');
-    return {
+    const out = {
       id,
       title,
       category: str(p.category, 60) || 'Other',
@@ -60,6 +63,14 @@ export function sanitizeProjects(input) {
       link: safeUrl(link),
       featured: Boolean(p.featured),
     };
+    // optional extras, kept out of the file when empty
+    const year = str(p.year, 12);
+    const role = str(p.role, 80);
+    if (year) out.year = year;
+    if (role) out.role = role;
+    if (SIZES.includes(p.size)) out.size = p.size;
+    if (SHAPES.includes(p.shape)) out.shape = p.shape;
+    return out;
   });
 }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="acid">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
@@ -7,6 +7,16 @@
     <title>Amrithesh — Portfolio 2.0</title>
     <meta name="description" content="Amrithesh S Menon — AI engineer &amp; full-stack developer. Selected work, experience and contact." />
     <meta name="theme-color" content="#0b0b0a" />
+    <!-- General Sans (Fontshare, ITF Free Font License) -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500,600,700,300i,400i,500i&display=swap" />
+    <script>
+      // ?palette=acid | ember picks the accent colour (see src/lib/palette.js)
+      (function () {
+        var p = new URLSearchParams(location.search).get('palette');
+        if (p === 'acid' || p === 'ember') document.documentElement.dataset.palette = p;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -24,22 +24,34 @@ npm run build
 | Warped grid | Contact background, gravity well under cursor (shader) | `WarpedGrid.jsx` |
 | Rift transition | Route changes tear the screen shut and open | `Rift.jsx` |
 | Floral scramble | Headings and links resolve out of flower glyphs | `Scramble.jsx` |
-| Record wall | `/projects` grid; hover pulls the vinyl out | `RecordWall.jsx` |
+| Light table | `/projects`: an endless, draggable table of film prints in mixed sizes; each rests as a negative and develops under the cursor; click lifts it into the enlarger | `lighttable/` |
 | Liquid distortion | `/projects` index view, WebGL preview trails the cursor | `LiquidPreview.jsx` |
+| Viewfinder cursor | corner brackets that lock onto links and buttons, type out `data-cursor` labels | `Cursor.jsx` |
 
 The preloader, scroll-expand "walkthrough" and works drum are adapted from ideas in
 [ECHO-WEBSITE](https://github.com/Jishnu09-siuu/ECHO-WEBSITE), rewritten as React + GSAP components.
 Everything respects `prefers-reduced-motion` (no preloader, no smooth scroll, no scrambles).
 
+## Performance
+
+- `src/lib/perf.js` is one quality setting for every WebGL scene: it starts from the device (cores, memory, screen)
+  and steps the pixel ratio down if frames run slow, never back up. Scenes read it through `dpr(cap)`.
+- Every scene pauses when it is off screen.
+- Project images load as WebP copies from `public/thumbs/` (1000px, and 1800px `@2` for the enlarger).
+  After adding images to `public/` by hand, run `npm run thumbs` (needs ffmpeg). Images uploaded through
+  `/admin` are resized and converted to WebP in the browser, so they need no copy.
+
 ## Content
 
 - **Projects** live in `public/data/projects.json` and are edited from `/admin`.
-  `featured: true` puts a project on the home page drum.
+  `featured: true` marks a project as featured.
 - Everything else (bio, services, experience, education, skills, socials) is in `src/content.js`.
 
 ## Admin panel (`/admin`)
 
-Add, edit, delete, reorder, feature projects and upload images.
+Add, edit, delete, reorder (drag in the list), feature projects and upload images (drag and drop; converted to WebP).
+Each project can also set a year, a role line, and its print size and shape on the light table; a live preview shows
+the print as it will look. Ctrl+S saves.
 
 **Local:** `npm run dev`, open `/admin`, sign in. Saves write straight to `public/data/projects.json`
 (uploads go to `public/uploads/`); commit and push to publish.
