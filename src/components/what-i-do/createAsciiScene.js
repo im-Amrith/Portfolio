@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { signalHex } from '../../lib/palette';
-import { dpr, onQuality } from '../../lib/perf';
+import { dpr as qualityDpr, onQuality } from '../../lib/perf';
 
 // "Decrypted": a live 3D scene rendered through an ASCII shader.
 //  - the scene is drawn to a render target, then every screen cell picks a
@@ -154,7 +154,7 @@ const asciiFrag = /* glsl */ `
 
 export function createAsciiScene(host, { eventTarget = host, reducedMotion = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(dpr(1.5));
+  renderer.setPixelRatio(qualityDpr(1.5));
   renderer.setClearColor(0x000000, 1);
   renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
   host.appendChild(renderer.domElement);
@@ -603,7 +603,7 @@ export function createAsciiScene(host, { eventTarget = host, reducedMotion = fal
     W = Math.max(1, host.clientWidth);
     H = Math.max(1, host.clientHeight);
     wide = W >= 1024;
-    renderer.setPixelRatio(dpr(1.5));
+    renderer.setPixelRatio(qualityDpr(1.5));
     renderer.setSize(W, H, false);
     const dpr = renderer.getPixelRatio();
     rt.setSize(Math.round(W * dpr), Math.round(H * dpr));
