@@ -1,163 +1,108 @@
-import React from "react";
-import { Twitter, Github, Linkedin, Instagram, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef } from 'react';
+import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import Scramble from './Scramble';
+import { profile } from '../content';
+import { scrollToTarget } from '../lib/smooth';
+import { createFluid } from './fluid/createFluid';
 
-const Footer = () => {
-  // 1. Social Media Configuration
-  const socialLinks = [
-    { 
-      id: 'github', 
-      icon: Github, 
-      href: "https://github.com/im-Amrith", // Update this
-      label: "GitHub" 
+// Stretching letters: as the footer scrolls into view, each letter of the name
+// pulls downward from its top edge, every one to a different length.
+const STRETCH = [1.9, 2.8, 1.4, 3.2, 2.1, 1.3, 2.6, 1.7, 3.0, 2.3];
+
+export default function Footer() {
+  const root = useRef(null);
+  const fluidRef = useRef(null);
+  const name = profile.name.toUpperCase();
+
+  // liquid chrome behind the footer; the pointer stirs it
+  useEffect(() => {
+    let fluid = null;
+    try {
+      fluid = createFluid(fluidRef.current, { eventTarget: root.current, reducedMotion: prefersReducedMotion() });
+    } catch (err) {
+      console.warn('fluid background disabled:', err);
+    }
+    return () => fluid?.destroy();
+  }, []);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.fromTo(
+        fluidRef.current,
+        { '--tide': 0 },
+        { '--tide': 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 15%', scrub: 0.6 } },
+      );
+      gsap.fromTo(
+        '[data-letter]',
+        { scaleY: 0.35 },
+        {
+          scaleY: (i) => STRETCH[i % STRETCH.length],
+          ease: 'none',
+          stagger: 0.03,
+          scrollTrigger: { trigger: root.current, start: 'top 85%', end: 'bottom bottom', scrub: 0.6 },
+        },
+      );
     },
-    { 
-      id: 'linkedin', 
-      icon: Linkedin, 
-      href: "https://www.linkedin.com/in/amrithesh-s-menon-1a2b86277/", // Update this
-      label: "LinkedIn" 
-    },
-    { 
-      id: 'instagram', 
-      icon: Instagram, 
-      href: "https://www.instagram.com/amrith_23/", // Update this
-      label: "Instagram" 
-    },
-  ];
-
-  // 2. Navigation Links
-  const mainPages = [
-    { name: 'Home', href: '/' },
-    { name: 'About Us', href: '#about' },
-    { name: 'Our Services', href: '#services' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Contact', href: '/contact' },
-  ];
-
-  const utilityPages = [
-    { name: '404 Not Found', href: '/404' },
-    { name: 'Styleguide', href: '/styleguide' },
-    { name: 'Licenses', href: '/licenses' },
-    { name: 'Changelog', href: '/changelog' },
-  ];
-
-  const currentYear = new Date().getFullYear();
+    { scope: root },
+  );
 
   return (
-    <footer id="contact" className="relative bg-black text-white overflow-hidden pt-24 pb-12 border-t border-white/10">
-      
-      {/* Background Smoke */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-black opacity-80 z-10" />
-        <img 
-          src="https://images.unsplash.com/photo-1536514498073-50e69d39c6cf?q=80&w=2071&auto=format&fit=crop" 
-          alt="Smoke Background" 
-          className="w-full h-full object-cover grayscale opacity-60" 
-        />
-      </div>
-
-      {/* Main Content Grid */}
-      <div className="relative z-20 max-w-7xl mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-24">
-          
-          {/* Col 1: Brand & Socials */}
-          <div className="flex flex-col gap-8">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight font-sans text-white mb-1">
-                AM.Dev
-              </h2>
-            </div>
-            
-            <div className="flex flex-col gap-4">
-              <span className="text-neutral-500 text-sm font-sans">Connect with me:</span>
-              <div className="flex gap-3">
-                {socialLinks.map(({ id, icon: Icon, href, label }) => (
-                  <a 
-                    key={id} 
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="h-10 w-10 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-white hover:bg-white hover:text-black transition-all duration-300 group"
-                  >
-                    <Icon size={18} strokeWidth={1.5} className="group-hover:scale-110 transition-transform" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Col 2: Pages */}
-          <div className="flex flex-col gap-6">
-            <h3 className="text-lg font-medium font-sans text-white">Pages</h3>
-            <div className="flex flex-col gap-3">
-              {mainPages.map((item) => (
-                <a 
-                  key={item.name} 
-                  href={item.href} 
-                  className="text-neutral-400 hover:text-white transition-colors text-sm font-sans flex items-center gap-1 group"
-                >
-                  <span className="group-hover:translate-x-1 transition-transform duration-300">{item.name}</span>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Col 3: Utility Pages */}
-          <div className="flex flex-col gap-6">
-            <h3 className="text-lg font-medium font-sans text-white">Utility Pages</h3>
-            <div className="flex flex-col gap-3">
-              {utilityPages.map((item) => (
-                <a 
-                  key={item.name} 
-                  href={item.href} 
-                  className="text-neutral-400 hover:text-white transition-colors text-sm font-sans flex items-center gap-1 group"
-                >
-                   <span className="group-hover:translate-x-1 transition-transform duration-300">{item.name}</span>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Col 4: Contact Info */}
-          <div className="flex flex-col gap-8">
-            <div className="flex flex-col gap-2">
-              <h3 className="text-neutral-500 text-sm font-sans">Phone:</h3>
-              <a 
-                href="tel:+919961120659" 
-                className="text-white text-base font-sans hover:text-emerald-400 transition-colors flex items-center gap-2 group"
-              >
-                +91 996112 0659
-                <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-              </a>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <h3 className="text-neutral-500 text-sm font-sans">Email:</h3>
-              <a 
-                href="mailto:amrithesh23@gmail.com" 
-                className="text-white text-base font-sans hover:text-emerald-400 transition-colors flex items-center gap-2 group"
-              >
-                amrithesh23@gmail.com
-                <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-              </a>
-            </div>
-          </div>
-
+    <footer ref={root} className="relative isolate overflow-hidden bg-ink px-5 pt-10 md:px-10">
+      {/* the liquid rises like a tide as the footer scrolls in (--tide 0 -> 1) */}
+      <div
+        ref={fluidRef}
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          '--tide': prefersReducedMotion() ? 1 : 0,
+          WebkitMaskImage: 'linear-gradient(to top, #000 calc(var(--tide) * 100%), transparent calc(var(--tide) * 100% + 35%))',
+          maskImage: 'linear-gradient(to top, #000 calc(var(--tide) * 100%), transparent calc(var(--tide) * 100% + 35%))',
+        }}
+        aria-hidden="true"
+      />
+      <div className="grid gap-8 md:grid-cols-4">
+        <div>
+          <p className="label">Phone</p>
+          <a href={profile.phoneHref} className="mt-1 block font-mono text-sm hover:text-signal">{profile.phone}</a>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-neutral-900 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-neutral-600 text-xs font-sans">
-            © {currentYear} AM.Dev. All rights reserved.
-          </p>
-          <div className="flex gap-6">
-             <a href="/privacy" className="text-neutral-600 hover:text-white text-xs font-sans transition-colors">Privacy Policy</a>
-             <a href="/terms" className="text-neutral-600 hover:text-white text-xs font-sans transition-colors">Terms of Service</a>
-          </div>
+        <div>
+          <p className="label">Based in</p>
+          <p className="mt-1 font-mono text-sm">{profile.location}</p>
+        </div>
+        <div>
+          <p className="label">Elsewhere</p>
+          <ul className="mt-1 space-y-1">
+            {profile.socials.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noreferrer" className="font-mono text-sm uppercase tracking-[0.15em] hover:text-signal">
+                  <Scramble text={s.label} trigger="hover" duration={0.6} /> ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="md:text-right">
+          <button onClick={() => scrollToTarget(0)} className="font-mono text-sm uppercase tracking-[0.15em] hover:text-signal">
+            Back to top ↑
+          </button>
         </div>
       </div>
+
+      {/* room below the word for the longest stretch */}
+      <div className="relative mt-16 h-[44vw] md:h-[40vw]" aria-hidden>
+        <div className="flex w-full justify-between font-sans text-[16.5vw] font-bold leading-[0.72] tracking-tighter text-paper">
+          {[...name].map((ch, i) => (
+            <span key={i} data-letter className="inline-block origin-top will-change-transform">
+              {ch}
+            </span>
+          ))}
+        </div>
+      </div>
+      <p className="sr-only">{profile.name} {profile.surname}</p>
+
+      <p className="label absolute inset-x-5 bottom-5 flex justify-between mix-blend-difference md:inset-x-10">
+        <span className="text-white">© 2026 {profile.name} {profile.surname}</span>
+      </p>
     </footer>
   );
-};
-
-export default Footer;
+}

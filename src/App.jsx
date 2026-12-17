@@ -1,75 +1,63 @@
-import React, { useState, useEffect } from 'react'; // <--- Add useEffect // <--- FIX: Ensure this is importedimport { AnimatePresence } from 'framer-motion';
-import Navbar from './components/navbar'
-import { BrowserRouter as Router, Routes, Route ,useLocation} from 'react-router-dom'; // <--- Import Router
-import { AnimatePresence } from 'framer-motion';
-import RotatingCarousel from './components/RotatingCarousel' 
-import Hero from './components/Hero1'
-import SkillsMarquee from './components/SkillsMarquee'
-import EntrySection from './components/EntrySection'
-import Services from './components/Services';
-import SelectedWorks from './components/SelectedWorks';
-import ProjectsPage from './components/ProjectsPage';
-import LetsGrow from './components/LetsGrow';
-import Footer from './components/Footer';
-import HeroName from './components/HeroName';
-import Experience from './components/Experience';
-// 1. Create a "Home" component that holds your main landing page sections
-const Home = () => {
-  const { hash } = useLocation();
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { RiftProvider } from './components/Rift';
+import Preloader from './components/Preloader';
+import Nav from './components/Nav';
+import Cursor from './components/Cursor';
+import Home from './pages/Home';
+import ProjectsPage from './pages/ProjectsPage';
+import { startSmoothScroll, stopSmoothScroll } from './lib/smooth';
+import { ScrollTrigger } from './lib/gsap';
+import { watchFrames } from './lib/perf';
+
+const Admin = lazy(() => import('./pages/Admin'));
+
+function PublicSite() {
+  const [ready, setReady] = useState(false);
+  const done = useCallback(() => setReady(true), []);
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    // If there is a hash (like #projects) in the URL
-    if (hash) {
-      // Wait a tiny bit for the page to render, then scroll
-      setTimeout(() => {
-        const element = document.querySelector(hash);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    }
-  }, [hash]);
+    watchFrames();
+    startSmoothScroll();
+    return stopSmoothScroll;
+  }, []);
 
-  return(
-    <>
-      <Navbar />
-      <HeroName />
-      <Hero />
-      <RotatingCarousel />
-      <SkillsMarquee />
-      <Experience />
-      <Services />
-      <SelectedWorks />
-      <LetsGrow />
-      <Footer />
-      {/* Add Contact or Footer here if you have them */}
-    </>
-  );
-};
-
-function App() {
-  const [showEntry, setShowEntry] = useState(true);
+  useEffect(() => {
+    // new route -> fresh measurements for every ScrollTrigger
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [pathname]);
 
   return (
-    <div className="bg-neutral-950 min-h-screen text-white font-sans selection:bg-green-500/30">
-      <AnimatePresence mode='wait'>
-        {showEntry ? (
-          <EntrySection key="entry" onComplete={() => setShowEntry(false)} />
-        ) : (
-          // 2. Wrap your content in the Router
-          <Router>
-            <Routes>
-              {/* Route for the Main Page */}
-              <Route path="/" element={<Home />} />
-              
-              {/* Route for the separate Projects Page */}
-              <Route path="/projects" element={<ProjectsPage />} />
-            </Routes>
-          </Router>
-        )}
-      </AnimatePresence>
+    <div className="grain">
+      {!ready && <Preloader onDone={done} />}
+      <Cursor />
+      <Nav />
+      <Routes>
+        <Route path="/" element={<Home ready={ready} />} />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="*" element={<Home ready={ready} />} />
+      </Routes>
     </div>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <RiftProvider>
+        <Routes>
+          <Route
+            path="/admin/*"
+            element={
+              <Suspense fallback={<p className="label p-10">Loading admin…</p>}>
+                <Admin />
+              </Suspense>
+            }
+          />
+          <Route path="/*" element={<PublicSite />} />
+        </Routes>
+      </RiftProvider>
+    </BrowserRouter>
+  );
+}

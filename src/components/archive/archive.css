@@ -1,0 +1,188 @@
+/* Experience archive: paper, folders, clips and stamps. */
+
+.arc-paper {
+  position: relative;
+  background-color: var(--paper, #121211);
+  color: #ecebe6;
+}
+/* fibre + grain, multiplied into the paper colour */
+.arc-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  mix-blend-mode: overlay;
+  opacity: 0.4;
+  background-image:
+    radial-gradient(120% 80% at 10% 0%, rgba(255, 255, 255, 0.07), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgba(0, 0, 0, 0.3), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .7 0 0 0 0 .7 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- folder ---------- */
+.arc-folder {
+  position: absolute;
+  inset: 44px 0 0 0;
+  cursor: pointer;
+  outline: none;
+}
+/* GSAP owns .arc-folder's transform (entrance, re-filing); tilt and hover live here */
+.arc-lift {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 100%;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+}
+.arc-folder[data-front='false'] .arc-lift { filter: drop-shadow(0 -4px 14px rgba(0, 0, 0, 0.35)) brightness(0.84); }
+.arc-folder[data-front='false']:hover .arc-lift,
+.arc-folder[data-front='false']:focus-visible .arc-lift {
+  transform: translateY(-94px) rotate(var(--tilt));
+  filter: drop-shadow(0 -4px 14px rgba(0, 0, 0, 0.35)) brightness(1);
+}
+.arc-folder:focus-visible .arc-tab { box-shadow: 0 0 0 2px rgb(var(--signal-rgb)); }
+.arc-folder[data-front='true'] .arc-tab span:first-child { color: rgb(var(--signal-rgb)); }
+.arc-folder[data-front='true']:hover .arc-flap { transform: perspective(1400px) rotateX(9deg); }
+.arc-folder[data-front='true']:hover .arc-sheet { translate: 0 -14px; }
+
+.arc-back,
+.arc-flap,
+.arc-tab {
+  --paper: var(--folder);
+}
+.arc-back,
+.arc-tab { box-shadow: inset 0 0 0 1px rgba(236, 235, 230, 0.07); }
+.arc-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 10px 6px 6px;
+}
+.arc-tab {
+  position: absolute;
+  top: -34px;
+  left: var(--tab-x);
+  width: 25%;
+  min-width: 128px;
+  height: 38px;
+  border-radius: 9px 9px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.9rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.arc-sheet {
+  position: absolute;
+  left: 5%;
+  right: 9%;
+  top: 8px;
+  height: 66%;
+  --paper: #d6d5cf;
+  border-radius: 2px;
+  rotate: -1.2deg;
+  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+.arc-flap {
+  position: absolute;
+  inset: 26px 0 0 0;
+  border-radius: 3px 3px 6px 6px;
+  transform-origin: 50% 100%;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -30px 50px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px rgba(236, 235, 230, 0.07);
+}
+/* the crease along the top of the flap */
+.arc-flap::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: linear-gradient(rgba(0, 0, 0, 0.12), transparent);
+  border-radius: inherit;
+}
+
+@media (max-width: 639px) {
+  .arc-tab { min-width: 0; width: 22%; padding: 0 0.7rem; }
+  .arc-tab span + span { display: none; } /* the index above names the class */
+}
+
+/* ---------- metal binder clip ---------- */
+.arc-clip {
+  position: absolute;
+  top: -6px;
+  width: 92px;
+  height: 64px;
+  z-index: 3;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- stamps ---------- */
+.arc-stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  font-family: 'DM Mono', monospace;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  /* worn ink */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.arc-stamp--round {
+  border-radius: 999px;
+  aspect-ratio: 1;
+  padding: 0.6rem;
+  border-width: 2.5px;
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- dossier ---------- */
+.arc-dossier-sheet {
+  transform-style: preserve-3d;
+}
+.arc-fold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(100% / 3 + 1px);
+  --paper: #121211;
+  backface-visibility: visible;
+}
+.arc-fold--top { top: 0; transform-origin: 50% 100%; }
+.arc-fold--mid { top: calc(100% / 3); }
+.arc-fold--bot { top: calc(200% / 3); transform-origin: 50% 0%; }
+/* faint creases left by the folds */
+.arc-crease {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3) 50%, rgba(255, 255, 255, 0.05) 52%, rgba(0, 0, 0, 0));
+}
+
+.arc-dossier-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(236, 235, 230, 0.2) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-lift,
+  .arc-flap,
+  .arc-sheet { transition: none; }
+}

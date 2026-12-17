@@ -1,0 +1,96 @@
+/* Shared by the hero layouts (src/components/heroes/*).
+   The portrait host (.ph) comes first in the section, the layout text after it,
+   so text can key its entrance off the portrait's own reveal. */
+
+.hero-ov [data-in] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0.3s),
+    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0.3s);
+}
+.ph.is-revealed ~ .hero-ov [data-in] {
+  opacity: 1;
+  transform: none;
+}
+/* fallback: no WebGL -> text simply shows */
+.ph--no-webgl ~ .hero-ov [data-in] { opacity: 1; transform: none; }
+
+/* light pill CTA, same as the built-in one */
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: #ecebe6;
+  color: #0b0b0a;
+  font: 12px 'DM Mono', ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  transition: background-color 0.25s ease, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-pill:hover { background: #fff; translate: 0 -2px; }
+.hero-pill:focus-visible { outline: 2px solid rgb(var(--signal-rgb)); outline-offset: 3px; }
+.hero-pill span { transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.hero-pill:hover span { translate: 3px 0; }
+
+/* ---- layout 4: name behind the figure ---------------------------------- */
+/* Full name as one unit: AMRITHESH huge, S MENON right-aligned under its end,
+   so it reads as the continuation of the name. Screen-blended, so the dots
+   always stay brightest. --p (0..1) is the scroll progress in the scroll variant. */
+.hero-name {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  translate: -50% -50%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font: 700 clamp(60px, 16vw, 300px) / 0.8 'General Sans', sans-serif;
+  letter-spacing: calc(-0.045em + var(--p, 0) * 0.3em);
+  white-space: nowrap;
+  color: transparent;
+  mix-blend-mode: screen;
+  user-select: none;
+  opacity: calc(1 - var(--p, 0) * 1.6);
+}
+.hero-name .hn-last {
+  margin-top: 0.12em;
+  margin-right: 0.02em;
+  font-size: 0.29em;
+  letter-spacing: calc(0.01em + var(--p, 0) * 0.18em);
+}
+/* base copy: a clear outline that holds up against the dots */
+.hero-name.is-dim .hn-first {
+  -webkit-text-stroke: 1.6px rgba(236, 235, 230, 0.5);
+  color: rgba(236, 235, 230, 0.05);
+}
+.hero-name.is-dim .hn-last {
+  -webkit-text-stroke: 1.2px rgba(236, 235, 230, 0.6);
+  color: rgba(236, 235, 230, 0.12);
+}
+/* lit copy: brighter, shown only around the cursor light */
+.hero-name.is-lit .hn-first,
+.hero-name.is-lit .hn-last {
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.95);
+  color: rgba(236, 235, 230, 0.16);
+}
+.hero-name.is-lit {
+  -webkit-mask-image: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), #000 0%, transparent 70%);
+  mask-image: radial-gradient(300px circle at var(--lx, -999px) var(--ly, -999px), #000 0%, transparent 70%);
+}
+.hero-scroll-fade { opacity: calc(1 - var(--p, 0) * 2.5); }
+
+/* ---- layout 3: readable copy over the shoulders on small screens ----------- */
+@media (max-width: 1024px) {
+  .hero-split-scrim {
+    background: linear-gradient(to top, #0b0b0a 0%, rgba(11, 11, 10, 0.85) 45%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ov [data-in] { transition: none; }
+}
