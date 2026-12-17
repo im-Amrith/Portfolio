@@ -14,9 +14,10 @@ const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 const ALLOWED_EXT = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif'];
 
 export class HttpError extends Error {
-  constructor(status, message) {
+  constructor(status, message, extra = {}) {
     super(message);
     this.status = status;
+    this.extra = extra; // merged into the JSON error body
   }
 }
 
@@ -28,6 +29,104 @@ export function checkAuth(headerValue, password) {
   if (given.length !== want.length || !timingSafeEqual(given, want)) {
     throw new HttpError(401, 'Wrong admin password.');
   }
+}
+
+// ---------- lockout ----------
+// Three wrong passwords from one IP lock that IP out of every admin route for
+// 15 minutes, even with the right password. A correct password clears the count.
+//
+// Vercel functions don't share memory, so in production the counts live in
+// Redis (Upstash, from the Vercel Marketplace: it sets KV_REST_API_URL and
+// KV_REST_API_TOKEN). Without it they're kept in memory, which only holds for
+// one warm function instance: fine for dev, weak in production.
+export const MAX_TRIES = 3;
+export const LOCK_SECONDS = 15 * 60;
+
+function memoryAttempts() {
+  const map = new Map(); // key -> { count, expires }
+  const live = (k) => {
+    const e = map.get(k);
+    if (e && e.expires <= Date.now()) map.delete(k);
+    return map.get(k);
+  };
+  return {
+    kind: 'memory',
+    async get(k) {
+      const e = live(k);
+      return e ? { count: e.count, ttl: Math.ceil((e.expires - Date.now()) / 1000) } : { count: 0, ttl: 0 };
+    },
+    async fail(k) {
+      const e = live(k) || { count: 0, expires: 0 };
+      e.count += 1;
+      // the window starts at the first miss; the lock runs a full 15 min from the last
+      if (e.count === 1 || e.count >= MAX_TRIES) e.expires = Date.now() + LOCK_SECONDS * 1000;
+      map.set(k, e);
+      return e.count;
+    },
+    async clear(k) {
+      map.delete(k);
+    },
+  };
+}
+
+function redisAttempts(url, token) {
+  const cmd = async (...args) => {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    if (!res.ok) throw new Error(`Redis ${res.status}`);
+    return (await res.json()).result;
+  };
+  return {
+    kind: 'redis',
+    async get(k) {
+      const [n, ttl] = await Promise.all([cmd('GET', k), cmd('TTL', k)]);
+      return { count: Number(n) || 0, ttl: Math.max(0, Number(ttl) || 0) };
+    },
+    async fail(k) {
+      const n = await cmd('INCR', k);
+      if (n === 1 || n >= MAX_TRIES) await cmd('EXPIRE', k, LOCK_SECONDS);
+      return n;
+    },
+    async clear(k) {
+      await cmd('DEL', k);
+    },
+  };
+}
+
+export function attemptStore(env = {}) {
+  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
+  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? redisAttempts(url, token) : memoryAttempts();
+}
+
+// the caller's IP: on Vercel, x-forwarded-for is set by the platform
+export function clientIp(headers, socketAddress) {
+  const fwd = String(headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return headers['x-real-ip'] || fwd || socketAddress || 'unknown';
+}
+
+const minutes = (sec) => Math.max(1, Math.ceil(sec / 60));
+const lockedError = (ttl) =>
+  new HttpError(429, `Too many wrong passwords. Admin is locked for ${minutes(ttl)} min.`, { locked: true, retryAfter: ttl });
+
+async function guardedAuth(headers, password, attempts, ip) {
+  if (!password) throw new HttpError(500, 'ADMIN_PASSWORD is not configured on the server.');
+  const key = `admin-lock:${ip}`;
+  const state = await attempts.get(key);
+  if (state.count >= MAX_TRIES) throw lockedError(state.ttl || LOCK_SECONDS);
+  try {
+    checkAuth(headers['x-admin-key'], password);
+  } catch (err) {
+    if (err.status !== 401) throw err;
+    const n = await attempts.fail(key);
+    const left = MAX_TRIES - n;
+    if (left <= 0) throw lockedError(LOCK_SECONDS);
+    throw new HttpError(401, `Wrong password. ${left} ${left === 1 ? 'try' : 'tries'} left before a 15 min lock.`, { triesLeft: left });
+  }
+  if (state.count) await attempts.clear(key);
 }
 
 // ---------- validation ----------
@@ -157,11 +256,11 @@ export function githubBackend(env) {
 }
 
 // ---------- request handling shared by both runtimes ----------
-export async function handle({ route, method, headers, body, backend, password }) {
+export async function handle({ route, method, headers, body, backend, password, attempts, ip }) {
   if (route === 'projects' && method === 'GET') {
     return { status: 200, json: await backend.read() };
   }
-  checkAuth(headers['x-admin-key'], password);
+  await guardedAuth(headers, password, attempts, ip || 'unknown');
   if (route === 'login' && method === 'POST') return { status: 200, json: { ok: true } };
   if (route === 'projects' && method === 'PUT') {
     const clean = sanitizeProjects(body);

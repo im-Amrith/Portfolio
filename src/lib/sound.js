@@ -22,7 +22,7 @@
 //
 // The track: replace TRACK with a file you have the rights to publish.
 
-const TRACK = '/data/bg';
+const TRACK = '/data/bg.mp3';
 const TRACK_START = 8; // seconds: the intro before this is skipped
 const KEY = 'sound';
 

@@ -67,3 +67,9 @@ the print as it will look. Ctrl+S saves.
 | `GITHUB_BRANCH` | the branch Vercel deploys to production (e.g. `main`) |
 
 See `.env.example`. The token never reaches the browser; the admin page only sends the password.
+
+**Lockout:** three wrong passwords from one IP lock that IP out of every admin route for 15 minutes, even with
+the right password; signing in clears the count. Vercel functions don't share memory, so in production the count
+lives in Redis: in Vercel open **Storage**, add **Upstash Redis** (free tier is plenty) and connect it to this
+project. That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`; redeploy afterwards. Without them the lock still
+works, but only within one warm function instance.

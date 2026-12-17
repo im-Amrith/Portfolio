@@ -45,9 +45,18 @@ async function api(path, { method = 'GET', body, key } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    Object.assign(err, { status: res.status, locked: !!data.locked, retryAfter: data.retryAfter, triesLeft: data.triesLeft });
+    throw err;
+  }
   return data;
 }
+
+// remember a lockout across reloads so the form shows it (the server enforces it either way)
+const LOCK_KEY = 'darkroom-locked-until';
+const lockedUntil = () => Number(localStorage.getItem(LOCK_KEY)) || 0;
+const fmtClock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 // shrink and convert in the browser before uploading: a 2000px WebP is a
 // fraction of a raw screenshot and keeps the site fast
@@ -75,15 +84,39 @@ function Login({ onLogin }) {
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [until, setUntil] = useState(lockedUntil);
+  const [now, setNow] = useState(() => Date.now());
+  const left = Math.max(0, Math.ceil((until - now) / 1000));
+  const locked = left > 0;
+  useEffect(() => {
+    if (!locked) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [locked]);
+  useEffect(() => {
+    if (until && !locked) {
+      localStorage.removeItem(LOCK_KEY);
+      setErr('');
+    }
+  }, [until, locked]);
   const submit = async (e) => {
     e.preventDefault();
+    if (locked) return;
     setBusy(true);
     setErr('');
     try {
       await api('login', { method: 'POST', key: pw });
+      localStorage.removeItem(LOCK_KEY);
       sessionStorage.setItem(KEY, pw);
       onLogin(pw);
     } catch (e2) {
+      if (e2.locked) {
+        const t = Date.now() + (e2.retryAfter || 900) * 1000;
+        localStorage.setItem(LOCK_KEY, String(t));
+        setUntil(t);
+        setNow(Date.now());
+        setPw('');
+      }
       setErr(e2.message);
     } finally {
       setBusy(false);
@@ -100,15 +133,21 @@ function Login({ onLogin }) {
         <h1 className="mt-3 font-sans text-5xl font-semibold tracking-[-0.03em]">Sign in</h1>
         <label className="mt-8 block">
           <span className="label">Password</span>
-          <input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} className="mt-2 w-full" />
+          <input type="password" autoFocus disabled={locked} value={pw} onChange={(e) => setPw(e.target.value)} className="mt-2 w-full disabled:opacity-40" />
         </label>
-        {err && (
+        {locked ? (
           <p role="alert" className="mt-3 text-sm text-signal">
-            {err}
+            Too many wrong passwords. Locked for <span className="font-mono tabular-nums">{fmtClock(left)}</span>
           </p>
+        ) : (
+          err && (
+            <p role="alert" className="mt-3 text-sm text-signal">
+              {err}
+            </p>
+          )
         )}
-        <button disabled={busy || !pw} className="mt-6 w-full rounded-full bg-paper py-3 font-mono text-xs uppercase tracking-[0.2em] text-ink disabled:opacity-40">
-          {busy ? 'Checking…' : 'Enter'}
+        <button disabled={busy || !pw || locked} className="mt-6 w-full rounded-full bg-paper py-3 font-mono text-xs uppercase tracking-[0.2em] text-ink disabled:opacity-40">
+          {locked ? 'Locked' : busy ? 'Checking…' : 'Enter'}
         </button>
         <Link to="/" className="label mt-6 block text-center hover:text-paper">
           ← Back to site
