@@ -26,6 +26,9 @@ const SUBSTEPS = 18;
 const GRAVITY = -13;
 const ROPE_COMPLIANCE = 3e-4; // higher = stretchier strap
 const MAX_STRETCH = 1.8;
+const MAX_BEND = THREE.MathUtils.degToRad(100); // card vs strap, from straight
+const MAX_SPEED = 7; // world units / s when left alone (thrown: MAX_SPEED_DRAG)
+const MAX_SPEED_DRAG = 16;
 
 function roundedRect(w, h, r) {
   const s = new THREE.Shape();
@@ -179,25 +182,45 @@ export function createBadge(host, opts) {
   w[0] = 0;
 
   const anchor = new THREE.Vector3();
+  // the entrance lowers the anchor from above the view; physics does the rest
+  const lift = { x: 0, y: 0 };
   let segLen = 0.1;
   const rodLen = CARD_H + CLIP;
 
-  function layout(pose = 'rest') {
+  // everything hanging straight down at rest, shifted by (dx, dy)
+  function layout(dx = 0, dy = 0) {
     anchor.set(0, halfH + 0.25, 0);
     // the card's centre rests a little below the middle of the view
     const clipY = -0.38 + CARD_H / 2 + CLIP;
     segLen = (anchor.y - clipY) / SEGMENTS;
-    // 'drop': the whole thing starts swung up and to the right, then falls
-    const ang = pose === 'drop' ? THREE.MathUtils.degToRad(68) : 0;
-    const dir = new THREE.Vector3(Math.sin(ang), -Math.cos(ang), 0.15 * Math.sin(ang));
-    for (let i = 0; i <= TOP; i++) p[i].copy(anchor).addScaledVector(dir, segLen * i * (pose === 'drop' ? 0.85 : 1));
-    p[BOTTOM].copy(p[TOP]).addScaledVector(dir, rodLen);
+    for (let i = 0; i <= TOP; i++) p[i].set(dx, anchor.y + dy - segLen * i, 0);
+    p[BOTTOM].set(dx, p[TOP].y - rodLen, 0);
     for (let i = 0; i < N; i++) {
       prev[i].copy(p[i]);
       v[i].set(0, 0, 0);
     }
   }
-  layout('rest');
+  layout();
+
+  // the card may not fold more than MAX_BEND against the strap: keep the far
+  // end of the card at least this far from a point a few links up the strap
+  const BEND_LINK = 4;
+  let minBend = 0;
+  function bendLimit() {
+    const a = segLen * BEND_LINK;
+    minBend = Math.sqrt(a * a + rodLen * rodLen + 2 * a * rodLen * Math.cos(MAX_BEND));
+  }
+  bendLimit();
+  function keepBend() {
+    const i = TOP - BEND_LINK;
+    d.subVectors(p[BOTTOM], p[i]);
+    const len = d.length();
+    if (len >= minBend || len < 1e-6) return;
+    const wsum = w[i] + w[BOTTOM];
+    const corr = (minBend - len) / wsum / len;
+    p[i].addScaledVector(d, -corr * w[i]);
+    p[BOTTOM].addScaledVector(d, corr * w[BOTTOM]);
+  }
 
   // ---- constraints ----------------------------------------------------------
   const d = new THREE.Vector3();
@@ -238,14 +261,21 @@ export function createBadge(host, opts) {
       // keep everything near the picture plane, with a little depth to swing in
       p[i].z *= i === BOTTOM || i === TOP ? 0.996 : 0.99;
     }
-    p[0].copy(anchor);
+    p[0].set(anchor.x + lift.x, anchor.y + lift.y, anchor.z);
     for (let i = 0; i < TOP; i++) distance(i, i + 1, segLen, ROPE_COMPLIANCE, h);
     distance(TOP, BOTTOM, rodLen, 0, h);
+    keepBend();
     if (drag.on) applyDrag();
     // the strap can stretch, but not forever
     for (let i = 0; i < TOP; i++) distance(i, i + 1, segLen * MAX_STRETCH, 0, h, true);
     distance(TOP, BOTTOM, rodLen, 0, h);
-    for (let i = 1; i < N; i++) v[i].subVectors(p[i], prev[i]).divideScalar(h);
+    keepBend();
+    // no swing so hard it goes over the top
+    const cap = drag.on ? MAX_SPEED_DRAG : MAX_SPEED;
+    for (let i = 1; i < N; i++) {
+      v[i].subVectors(p[i], prev[i]).divideScalar(h);
+      if (v[i].lengthSq() > cap * cap) v[i].setLength(cap);
+    }
   }
 
   // ---- pose the meshes from the particles -----------------------------------
@@ -464,9 +494,16 @@ export function createBadge(host, opts) {
 
   return {
     // swing the badge in from the side (used when the section first appears)
+    // lower it into view from above: it falls straight on its strap, settles
+    // with a small bounce and a slight sway
     drop() {
       if (reducedMotion) return;
-      layout('drop');
+      gsap.killTweensOf(lift);
+      const fromY = halfH * 2 + 1.2;
+      layout(0.12, fromY);
+      lift.x = 0.12;
+      lift.y = fromY;
+      gsap.to(lift, { x: 0, y: 0, duration: 1.4, ease: 'power2.out' });
     },
     flip: toggleFlip,
     destroy() {
@@ -475,6 +512,7 @@ export function createBadge(host, opts) {
       ro.disconnect();
       offQuality();
       gsap.killTweensOf(flip);
+      gsap.killTweensOf(lift);
       target.removeEventListener('pointerdown', onDown, true);
       target.removeEventListener('pointermove', onMove);
       target.removeEventListener('pointerup', onUp);
